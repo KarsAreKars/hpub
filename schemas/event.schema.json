@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "event.schema.json",
+  "title": "Proposed HPUB Learner/Agent Event Envelope",
+  "type": "object",
+  "required": ["event_id", "type", "actor", "assistance", "request_id", "occurred_at", "payload"],
+  "properties": {
+    "event_id": { "type": "string", "minLength": 1 },
+    "type": { "enum": ["attempt", "recognition", "repair", "capability", "delegation"] },
+    "actor": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": { "enum": ["learner", "human", "model", "tool"] },
+        "id": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "assistance": { "enum": ["none", "assisted", "autonomous"] },
+    "request_id": { "type": "string", "minLength": 1 },
+    "occurred_at": { "type": "string", "format": "date-time" },
+    "payload": { "type": "object" },
+    "claim_ids": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "uniqueItems": true
+    }
+  },
+  "additionalProperties": false
+}

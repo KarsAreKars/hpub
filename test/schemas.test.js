@@ -13,6 +13,8 @@ const names = [
   "provenance.schema.json",
   "narration.schema.json",
   "learning.schema.json",
+  "claim.schema.json",
+  "event.schema.json",
 ];
 
 test("all published schemas are JSON Schema 2020-12 documents with local references", () => {
@@ -36,6 +38,15 @@ test("sidecar schemas identify the actual narration version and proposed learnin
   assert.equal(narration.$defs.header.properties.meta.properties.format.const, 2);
   assert.equal(learning.$defs.header.properties.meta.properties.format.const, "hpub-learning/0.1");
   assert.match(learning.description, /Proposed/);
+});
+
+test("Claim and Event Envelopes are proposed, explicit contracts", () => {
+  const claim = JSON.parse(fs.readFileSync(path.join(schemaDirectory, "claim.schema.json"), "utf8"));
+  const event = JSON.parse(fs.readFileSync(path.join(schemaDirectory, "event.schema.json"), "utf8"));
+  assert.deepEqual(claim.properties.kind.enum, ["source", "derived", "contested"]);
+  assert.ok(claim.properties.evidence);
+  assert.deepEqual(event.properties.assistance.enum, ["none", "assisted", "autonomous"]);
+  assert.ok(event.properties.request_id);
 });
 
 test("package and CI remain dependency-free", () => {

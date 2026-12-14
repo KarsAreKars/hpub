@@ -18,6 +18,8 @@ A Read-conformant `.hpub` contains:
 | `assets/` (optional) | Extracted images and other local assets. |
 | `narration.jsonl` (optional) | Existing spoken-unit script, bound to original Markdown offsets. |
 | `learning.jsonl` (optional, **proposed**) | Citations and append-only learner-memory events. |
+| `claims.jsonl` (optional, **proposed**) | Typed source/derived/contested claims with exact evidence and revision links. |
+| `events.jsonl` (optional, **proposed**) | Idempotent attempts, recognition, repair, capability, and delegation events with assistance metadata. |
 
 The archive is ordinary ZIP, not a service. Copy it, back it up, inspect it, or unpack it with other tools. Offsets are **UTF-16 code-unit offsets into the decoded `content.md` string**, with an exclusive end; they are not UTF-8 byte offsets or Unicode code-point counts. This matches JavaScript `String.length`/`slice()` and the current Python producer's indexing of Unicode strings. Python and JavaScript agree for BMP text, while the explicit UTF-16 rule is authoritative for supplementary characters.
 
@@ -32,6 +34,8 @@ See [SPEC.md](SPEC.md) for the normative rules, including the legitimate null/nu
 - **Learn** — Narrate plus the **proposed** `learning.jsonl`: exact book-anchor citations, source/confidence provenance, and replayable learner-memory events. Learn does not assert that a learner understands a concept; it preserves evidence and corrections.
 
 Narration is current behavior in Readest. Learning is a protocol proposal, not a claim of Readest or Palimpsest import support. Existing `knowledge.json`, `misconceptions.json`, and unknown sidecars are not reclassified as `learning.jsonl`.
+
+The optional Claim/Event Envelopes add provenance-rich claims and assistance-aware attempts without changing the container version. A source claim must bind exact evidence; an event must disclose whether it was unaided, assisted, or autonomous. These envelopes are validated when present but remain proposed extensions rather than deployed import requirements.
 
 ## Validate without dependencies
 

@@ -3,6 +3,7 @@
 const fs = require("node:fs");
 const crypto = require("node:crypto");
 const { readZip, ZipError } = require("./zip");
+const validateEnvelopes = require("./envelopes");
 
 const LEVELS = new Set(["read", "narrate", "learn"]);
 const MAX_SAFE_INTEGER = Number.MAX_SAFE_INTEGER;
@@ -455,6 +456,16 @@ function validateHpub(buffer, options = {}) {
   }
   const readErrorStart = errors.length;
   const context = validateRead(files, errors);
+  if (context && context.manifest) {
+    validateEnvelopes(files, context, errors, {
+      isObject,
+      decodeUtf8,
+      parseJsonLines,
+      validTimestamp,
+      exactCitationAnchor,
+      hasProvenance,
+    });
+  }
   const readValid = context && context.manifest && errors.length === readErrorStart;
   if (context && context.manifest && report.book) {
     report.book.title = context.manifest.title;

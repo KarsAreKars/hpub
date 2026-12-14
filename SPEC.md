@@ -195,7 +195,38 @@ Learning events can reveal disability, beliefs, performance, schedule, and ident
 
 No archive checksum or ZIP CRC protects learner privacy. Use appropriate encryption and access control for stored backups; encryption keys do not belong inside the same archive.
 
-## 8. Versioning and extensions
+## 8. Proposed Claim and Event Envelopes
+
+`claims.jsonl` and `events.jsonl` are OPTIONAL proposed sidecars. Their presence does not change `hpub/0.1`, is not required for Read/Narrate/Learn, and does not claim current application import support. When present, however, consumers implementing this extension MUST apply the following integrity rules.
+
+### 8.1 Claims
+
+The first line is `{"meta":{"format":"hpub-claims/0.1"}}`. Every later line has:
+
+- `claim_id`: unique non-empty string;
+- `kind`: `source`, `derived`, or `contested`;
+- `statement`: independently interpretable non-empty text;
+- `evidence`: exact page/Markdown spans, optionally marked `supports` or `opposes`;
+- `provenance.actor_type`: `learner`, `human`, `model`, or `tool`, with optional actor/model/adapter identifiers;
+- `created_at`: RFC 3339 timestamp with a timezone;
+- `status`: `candidate`, `accepted`, or `rejected`.
+
+A `source` claim requires at least one evidence span. Every evidence span MUST exactly match a non-empty ordinary alignment anchor and have same-page source/confidence provenance. `supersedes` and `related_claims` references MUST name earlier claims. Relations are `supports` or `opposes`. Optional validation receipts name a method, `pass`/`fail`/`unknown` result, and run ID. These receipts describe a run; they do not make a model's statement true.
+
+### 8.2 Events
+
+The first line is `{"meta":{"format":"hpub-events/0.1"}}`. Every later line has:
+
+- unique `event_id` and `request_id` for idempotent replay;
+- `type`: `attempt`, `recognition`, `repair`, `capability`, or `delegation`;
+- `actor.type`: `learner`, `human`, `model`, or `tool`;
+- `assistance`: `none`, `assisted`, or `autonomous`;
+- `occurred_at`: RFC 3339 timestamp with a timezone;
+- `payload`: a JSON object whose more specific vocabulary is application-defined.
+
+`claim_ids`, when present, MUST reference claims in the accompanying claim stream. Assistance metadata is part of the evidence: an autonomous agent result, an assisted attempt, and an unaided fresh application MUST NOT be conflated. Event replay and exports remain local operations; network access and provider credentials are not required.
+
+## 9. Versioning and extensions
 
 `hpub/0.1` is the only container version defined here. This repository does not define or imply the existence of `hpub/0.2`.
 
@@ -212,7 +243,7 @@ Within narration, `meta.format` is an integer and is currently `2`. Within propo
 
 Conformance is reported as the exact requested profile. A Learn failure MUST NOT be mislabeled as proof that the Read archive is unusable. Conversely, Read success MUST NOT be presented as Narrate or Learn success.
 
-## 9. Non-goals and limits of validation
+## 10. Non-goals and limits of validation
 
 The dependency-free validator checks structure, ZIP integrity, offsets, profile references, and limited secret guardrails. It does not fully parse PDF, compare declared and actual PDF pages, render Markdown or TeX, run OCR containment, assess reading order, verify authorship/licensing, or prove that a citation supports a statement. ZIP CRC is accidental-corruption detection only. SHA-256 book identity, where reported, is neither signed nor a proof of provenance.
 
