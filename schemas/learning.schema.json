@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "learning.schema.json",
+  "title": "One record in a proposed HPUB learning.jsonl sidecar",
+  "description": "Proposed hpub-learning/0.1. No current application import support is implied.",
+  "oneOf": [
+    { "$ref": "#/$defs/header" },
+    { "$ref": "#/$defs/assert" },
+    { "$ref": "#/$defs/correct" },
+    { "$ref": "#/$defs/retract" },
+    { "$ref": "#/$defs/review" }
+  ],
+  "$defs": {
+    "header": {
+      "type": "object",
+      "required": ["meta"],
+      "properties": {
+        "meta": {
+          "type": "object",
+          "required": ["format"],
+          "properties": {
+            "format": { "const": "hpub-learning/0.1" }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "eventBase": {
+      "type": "object",
+      "required": ["seq", "event_id", "type", "assertion_id", "occurred_at"],
+      "properties": {
+        "seq": { "type": "integer", "minimum": 1 },
+        "event_id": { "type": "string", "minLength": 1 },
+        "type": { "enum": ["assert", "correct", "retract", "review"] },
+        "assertion_id": { "type": "string", "minLength": 1 },
+        "occurred_at": { "type": "string", "format": "date-time" }
+      }
+    },
+    "citation": {
+      "type": "object",
+      "required": ["page", "md_char_start", "md_char_end"],
+      "properties": {
+        "page": { "type": "integer", "minimum": 1 },
+        "md_char_start": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "md_char_end": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "additionalProperties": false
+    },
+    "assert": {
+      "allOf": [
+        { "$ref": "#/$defs/eventBase" },
+        {
+          "properties": {
+            "type": { "const": "assert" },
+            "statement": { "type": "string", "minLength": 1 },
+            "citations": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "$ref": "#/$defs/citation" }
+            }
+          },
+          "required": ["statement", "citations"]
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "correct": {
+      "allOf": [
+        { "$ref": "#/$defs/eventBase" },
+        {
+          "properties": {
+            "type": { "const": "correct" },
+            "statement": { "type": "string", "minLength": 1 },
+            "citations": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "$ref": "#/$defs/citation" }
+            }
+          },
+          "required": ["statement", "citations"]
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "retract": {
+      "allOf": [
+        { "$ref": "#/$defs/eventBase" },
+        {
+          "properties": {
+            "type": { "const": "retract" }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "review": {
+      "allOf": [
+        { "$ref": "#/$defs/eventBase" },
+        {
+          "properties": {
+            "type": { "const": "review" },
+            "outcome": { "enum": ["again", "hard", "good", "easy"] }
+          },
+          "required": ["outcome"]
+        }
+      ],
+      "unevaluatedProperties": false
+    }
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "narration.schema.json",
+  "title": "One record in an HPUB narration.jsonl sidecar",
+  "description": "Current narration format 2. A file consists of one header followed by spoken-unit records.",
+  "oneOf": [
+    { "$ref": "#/$defs/header" },
+    { "$ref": "#/$defs/unit" }
+  ],
+  "$defs": {
+    "header": {
+      "type": "object",
+      "required": ["meta"],
+      "properties": {
+        "meta": {
+          "type": "object",
+          "required": ["format"],
+          "properties": {
+            "format": { "const": 2 }
+          },
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": true
+    },
+    "unit": {
+      "type": "object",
+      "required": ["unit", "md_start", "md_end", "page", "kind"],
+      "properties": {
+        "unit": { "type": "integer", "minimum": 0 },
+        "md_start": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "md_end": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "page": {
+          "oneOf": [
+            { "type": "null" },
+            { "type": "integer", "minimum": 1 }
+          ]
+        },
+        "kind": {
+          "enum": ["prose", "inline_math", "display_eq", "heading", "skip"]
+        },
+        "speak": { "type": "string" },
+        "prosody": {
+          "type": "object",
+          "properties": {
+            "pause_before_ms": { "type": "number", "minimum": 0 },
+            "pause_after_ms": { "type": "number", "minimum": 0 },
+            "energy": { "enum": ["normal", "lowered"] }
+          },
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

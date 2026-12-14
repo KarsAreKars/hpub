@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "alignment.schema.json",
+  "title": "HPUB 0.1 page alignment",
+  "type": "object",
+  "required": ["page", "md_char_start", "md_char_end"],
+  "properties": {
+    "page": { "type": "integer", "minimum": 1 },
+    "md_char_start": {
+      "oneOf": [
+        { "type": "null" },
+        { "type": "integer", "minimum": 0, "maximum": 9007199254740991 }
+      ]
+    },
+    "md_char_end": {
+      "oneOf": [
+        { "type": "null" },
+        { "type": "integer", "minimum": 0, "maximum": 9007199254740991 }
+      ]
+    },
+    "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+    "method": { "type": "string", "minLength": 1 },
+    "page_class": { "enum": ["prose", "mixed", "visual"] },
+    "witness": { "type": "string", "minLength": 1 },
+    "extraction": { "type": "string", "minLength": 1 },
+    "provider": { "type": "string", "minLength": 1 },
+    "model": { "type": "string", "minLength": 1 },
+    "adapter_version": { "type": "string", "minLength": 1 },
+    "provider_request_id": { "type": "string" },
+    "source_page": { "type": "integer", "minimum": 1 },
+    "vlm_degraded": { "type": "boolean" },
+    "section_hierarchy": { "type": "object" },
+    "blocks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": { "type": ["string", "null"] },
+          "type": { "type": ["string", "null"] },
+          "bbox": {
+            "type": "array",
+            "minItems": 4,
+            "maxItems": 4,
+            "items": { "type": "number" }
+          },
+          "text_head": { "type": "string" }
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": true,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "md_char_start": { "type": "null" }
+        },
+        "required": ["md_char_start"]
+      },
+      "then": {
+        "properties": {
+          "md_char_end": { "type": "null" }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "md_char_end": { "type": "null" }
+        },
+        "required": ["md_char_end"]
+      },
+      "then": {
+        "properties": {
+          "md_char_start": { "type": "null" }
+        }
+      }
+    }
+  ]
+}
